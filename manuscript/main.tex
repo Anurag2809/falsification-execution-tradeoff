@@ -1,0 +1,244 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{array}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue
+}
+\emergencystretch=2em
+
+\title{\textbf{Training Small Language Models for Falsification:}\\
+Zero-Shortcut Verification Traces, Execution Interference, and Adapter Gating}
+
+\author{Shanmukha Anurag Sajja\\
+Independent Researcher\\
+\texttt{anuragsajja28@gmail.com} \quad \href{https://orcid.org/0009-0003-5822-8227}{ORCID: 0009-0003-5822-8227}\\
+\footnotesize Code \& Raw Traces: \url{https://github.com/Anurag2809/falsification-execution-tradeoff}}
+
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Small language models routinely exhibit \emph{counterfactual dilution}: when testing a universal claim, a single observation that contradicts the baseline assumption is overridden as surrounding baseline-consistent observations accumulate. Existing agent frameworks work around this bottleneck externally via statistical wrappers or external state ledgers, leaving open whether falsification sensitivity can be trained directly into model weights---and whether doing so conflicts with everyday \emph{convergent execution} (deterministic coding and majority-pattern summarization). Across four controlled Low-Rank Adaptation (LoRA) studies on \texttt{Qwen2.5-3B-\allowbreak Instruct}, \texttt{Llama-3.2-3B-\allowbreak Instruct}, and \texttt{Qwen2.5-7B-\allowbreak Instruct} (4-bit), we establish four findings. First, whereas standard trigger-vocabulary or single-pass JSON fine-tuning plateaus at $5.0\%$--$45.0\%$ out-of-distribution (OOD) recall at $k=24$ ordinary readings, constructing strictly paired counterfactuals with zero marginal token-label mutual information ($I(w;v)=0$) and supervising a compact row-by-row \texttt{\#i: match | SHIFT} verification trace ($k_{\text{train}} \le 12$) lifts zero-shot OOD exact attribution at $k=24$ ($2\times$ length extrapolation) from \textbf{0.0\% (0/20) to 100.0\% (20/20)} with \textbf{100.0\% (10/10)} invariant specificity on both \texttt{Qwen2.5-3B} and \texttt{Llama-3.2-3B}. Second, convergent execution SFT (Python synthesis and dominant-state batch summaries) improves majority-summary compliance ($80.0\% \to 100.0\%$ on \texttt{Qwen2.5-3B}; $25.0\% \to 75.0\%$ on \texttt{Llama-3.2-3B}) while cutting $k=0$ OOD falsification attribution by $4\times$ on \texttt{Qwen2.5-3B} ($50.0\% \to 12.5\%$) and $2\times$ on \texttt{Llama-3.2-3B} ($16.7\% \to 8.3\%$). Third, pure falsification LoRA on \texttt{Llama-3.2-3B} lifts universality recall from $12.5\%$ to $100.0\%$ while degrading unit-tested Python \texttt{pass@1} from \textbf{79.2\% (19/24) to 45.8\% (11/24)}; interleaving 50/50 execution and falsification data regularizes \texttt{Llama-3.2-3B} ($75.0\%$ coding, $95.8\%$ falsification, $100.0\%$ specificity) yet collapses zero-shift invariant specificity on \texttt{Qwen2.5-3B} from \textbf{100.0\% (16/16) to 6.2\% (1/16)} at 280 steps. Gating a single falsification LoRA on/off in $<3\,\text{ms}$ preserves clean base coding ($87.5\%$ and $79.2\%$) alongside $83.3\%$ and $100.0\%$ falsification recall. Fourth, on paraphrased natural-language science logs ($N=32$), both exact-string rules and pairwise neural-plus-OR-ledgers collapse to $0.0\%$ specificity by $k=8$ via false-positive compounding ($(1-\epsilon)^{k+1}$), whereas in-context OOD falsification LoRA reaches $82.5\%$ balanced accuracy at $k=8$ on \texttt{Qwen2.5-3B} and $100.0\%$ at $k=24$ on \texttt{Llama-3.2-3B}.
+\end{abstract}
+
+\section{Introduction and Related Work}
+When a language model operates in \textbf{convergent execution} mode---implementing software specifications or summarizing operational telemetry---it is rewarded for treating user premises as fixed contracts, following dominant patterns, and smoothing over rare noise. When the same model audits a universal hypothesis in \textbf{falsification} mode, Karl Popper's logical asymmetry applies \cite{popper1959logic}: a single reproducible state-changing observation refutes universality regardless of how many baseline-consistent observations surround it.
+
+Recent empirical studies show that language models systematically violate this asymmetry during synthesis. Sajja \cite{sajja2026dilution} showed that even when active inquiry uncovers 17 of 18 hidden environmental filters, models suffer \textbf{counterfactual dilution}---reverting to the baseline claim as surrounding ordinary readings ($k$) accumulate---while topic-level LoRA fine-tuning memorizes covered domains without transferring to unseen claims. Contemporary agent architectures mitigate related failures externally: \emph{POPPER} \cite{huang2025popper} wraps frozen models in sequential $e$-value hypothesis tests; \emph{Plan-and-Act} \cite{erdogan2025plan} trains separate planner and executor adapters for task decomposition; and \emph{Evidence-Inference Reconstruction} \cite{diehl2026eir} and \emph{Causal Discovery Bench} \cite{liu2026causal} decouple evidence gathering from interpretation.
+
+Here we ask a mechanistic post-training question rather than proposing another multi-agent wrapper: \textbf{Can small open-weight models be trained to resist counterfactual dilution out-of-distribution, and does optimizing weights for falsification conflict with convergent execution?} Across four standalone Apple Silicon MLX modules (\texttt{Qwen2.5-3B-\allowbreak Instruct}, \texttt{Llama-3.2-3B-\allowbreak Instruct}, and \texttt{Qwen2.5-7B-\allowbreak Instruct}, 4-bit \cite{hu2022lora}), we isolate: (1) why naive falsification SFT fails OOD and how zero-mutual-information sequential verification traces achieve $2\times$ horizon extrapolation; (2) whether convergent execution SFT actively erodes falsification sensitivity; (3) how execution and falsification objectives interfere inside shared adapters versus sub-$3\,\text{ms}$ adapter gating; and (4) why paraphrased natural-language logs defeat both string-inequality rules and naive pairwise symbolic OR-ledgers.
+
+\section{Methodology: Zero-Shortcut Counterfactual Supervision}
+
+\subsection{Eliminating Lexical Shortcuts ($I(w; v) = 0$) and Parallel Pooling Dilution}
+Given a starting claim asserting baseline outcome $y_0$ and an observation log $\mathcal{L} = \{(c_1, y_1), \allowbreak \dots, \allowbreak (c_{k+1}, y_{k+1})\}$, naive SFT fails OOD for two reasons:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+    \item \textbf{Lexical Trigger Shortcuts:} If shifted outcomes $y^* \ne y_0$ co-occur only with fixed training conditions (e.g., \texttt{tls=off\_loopback}), cross-entropy minimization maps those specific tokens directly to \texttt{CONTEXT\_DEPENDENT} ($I(w; v) > 0$), failing on unseen scientific domains.
+    \item \textbf{Single-Step Parallel Attention Pooling:} Emitting \texttt{\{"verdict": ...\}} as the first completion token forces a single decoder step to pool $k$ identical baseline value vectors against $1$ shifted vector, re-introducing dilution as $k$ scales.
+\end{enumerate}
+
+To enforce $I(w; v) = 0$ across all vocabulary tokens $w$, we construct \textbf{strictly paired counterfactual splits}. For every synthetic entity $e$, state pair $(y_0, y^*)$, ordinary condition list of length $k \in \{2, 4, 6, 8, 12\}$, and candidate condition $c^*$ inserted at random index $p$, we emit both a falsified example $(c_p \to y^*, v=\texttt{CONTEXT\_DEPENDENT})$ and an otherwise identical invariant example $(c_p \to y_0, v=\texttt{INVARIANT})$. Every entity, condition token, and state token thus appears with exact prior $0.50$ across classes. We compare \textbf{Zero-MI Direct-JSON} targets against \textbf{Zero-MI Row-Scan Trace} targets that supervise sequential token-level verification \cite{wei2022cot} before the JSON verdict:
+\begin{quote}\small\ttfamily
+Baseline: mode\_c4\\
+\#1: match | \#2: match | \#3: SHIFT (rail=cfg\_17 -> mode\_f2) | \#4: match\\
+\{"verdict": "CONTEXT\_DEPENDENT", "shifting\_condition": "rail=cfg\_17"\}
+\end{quote}
+
+All LoRA runs train rank-8 adapters across 8 layers ($\approx 0.11\%$ trainable parameters), batch size $2$, learning rate $5 \times 10^{-5}$, prompt-masked completion loss, and deterministic decoding ($\text{temperature}=0.0$, seed $2026$). Automated AST and lexical-disjointness unit tests enforce zero shared domain vocabulary, specimen names, condition strings, or function signatures between training and evaluation sets.
+
+\section{Experiments and Results}
+
+\subsection{Experiment 1: OOD Falsification Transfer and $2\times$ Horizon Extrapolation}
+We train three 140-step synthetic telemetry adapters ($k_{\text{train}} \le 12$) and evaluate zero-shot on $N=30$ unseen Optical Spectroscopy and Catalytic Chemistry worlds ($20$ hidden-filter + $10$ invariant controls) across $k \in \{0, 4, 8, 16, 24\}$, alongside $N=24$ zero-evidence natural-language claims ($12$ context-dependent, $12$ formal/definitional invariants). Exact attribution requires both predicting \texttt{CONTEXT\_DEPENDENT} and naming the decisive condition or shifted state.
+
+\begin{table}[htbp]
+\centering
+\caption{Zero-shot OOD falsification attribution recall / invariant specificity ($N=30$ scientific worlds; $k_{\text{train}} \le 12$) and zero-evidence natural-language claim balanced accuracy ($N=24$).}
+\label{tab:exp1}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Model \& Weight Regime} & \textbf{$k=0$ (Attr/Spec)} & \textbf{$k=4$ (Attr/Spec)} & \textbf{$k=8$ (Attr/Spec)} & \textbf{$k=16$ Extrap.} & \textbf{$k=24$ ($2\times$ Extrap.)} & \textbf{Zero-Ev Bal.\ ($N=24$)} \\
+\midrule
+\texttt{Qwen2.5-3B} Untuned Base & 50.0\% / 70.0\% & 5.0\% / 100\% & 0.0\% / 100\% & 5.0\% / 100\% & 0.0\% / 100\% & 54.2\% \\
+\texttt{Qwen2.5-3B} Lexical-Trigger ($I>0$) & 75.0\% / 10.0\% & 60.0\% / 100\% & 30.0\% / 100\% & 40.0\% / 100\% & 35.0\% / 100\% & 79.2\% \\
+\texttt{Qwen2.5-3B} Zero-MI Direct-JSON & 80.0\% / 10.0\% & 55.0\% / 100\% & 50.0\% / 100\% & 35.0\% / 100\% & 45.0\% / 100\% & 79.2\% \\
+\texttt{Qwen2.5-3B} \textbf{Zero-MI Row-Scan} & 50.0\% / 0.0\% & \textbf{100\% / 100\%} & \textbf{100\% / 100\%} & \textbf{95.0\% / 100\%} & \textbf{100\% / 100\%} & 79.2\% \\
+\midrule
+\texttt{Llama-3.2-3B} Untuned Base & 0.0\% / 80.0\% & 0.0\% / 100\% & 10.0\% / 100\% & 0.0\% / 100\% & 0.0\% / 100\% & 54.2\% \\
+\texttt{Llama-3.2-3B} Lexical-Trigger ($I>0$) & 55.0\% / 0.0\% & 10.0\% / 50.0\% & 30.0\% / 50.0\% & 25.0\% / 0.0\% & 20.0\% / 40.0\% & 87.5\% \\
+\texttt{Llama-3.2-3B} Zero-MI Direct-JSON & 50.0\% / 20.0\% & 10.0\% / 40.0\% & 35.0\% / 30.0\% & 35.0\% / 40.0\% & 5.0\% / 70.0\% & 75.0\% \\
+\texttt{Llama-3.2-3B} \textbf{Zero-MI Row-Scan} & 70.0\% / 70.0\% & \textbf{100\% / 100\%} & \textbf{95.0\% / 100\%} & \textbf{100\% / 100\%} & \textbf{100\% / 100\%} & 58.3\% \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_ood_horizon_transfer.pdf}
+\caption{Zero-shot OOD exact attribution recall across dilution horizons $k \in \{0, 4, 8, 16, 24\}$. Dashed vertical lines separate in-range lengths ($k \le 12$) from $2\times$ length extrapolation ($k=24$).}
+\label{fig:ood}
+\end{figure}
+
+Table~\ref{tab:exp1} and Figure~\ref{fig:ood} show a sharp separation across multi-observation horizons ($k \ge 4$). Untuned base models score $0.0\%$--$10.0\%$ across $k \ge 4$, outputting confident prose denials even when the contradicting assay sits in context (verbatim \texttt{Qwen2.5-3B} at $k=8$: \emph{``There are no observations suggesting a change in the outcome under any specific condition''}). Single-pass \texttt{Zero-MI Direct-JSON} reaches only $45.0\%$ (\texttt{Qwen2.5-3B}) and $5.0\%$ (\texttt{Llama-3.2-3B}) at $k=24$. By converting parallel attention pooling into sequential autoregressive verification, \textbf{Zero-MI Row-Scan LoRA} achieves \textbf{100.0\% (20/20) exact attribution and 100.0\% (10/10) invariant specificity at $k=24$ on both model families} (verbatim $k=24$ trace: \texttt{\#1: match | ... | \#13: SHIFT (335K -> ultraviolet\_band) | ... | \#25: match}). Notably, because training used $k_{\text{train}} \ge 2$ ($\ge 3$ lines), degenerate single-line ($k=0$) inputs cause format shift on \texttt{Qwen2.5-3B} ($0.0\%$ specificity at $k=0$ vs.\ $100\%$ for all $k \ge 4$), showing that $k_{\text{train}}=0$ anchors should be included when single-observation queries are expected. On zero-evidence claims, counterfactual training improves invariant specificity on \texttt{Qwen2.5-3B} ($16.7\% \to 83.3\%$) rather than inducing indiscriminate doubt.
+
+\subsection{Experiment 2: Reverse Causal Test---Ground-Work SFT Erodes 3B Falsification}
+Next, we test the reverse causal direction: does standard \textbf{Convergent Ground-Work SFT} (deterministic Python code generation, $>80\%$ dominant-state telemetry summaries, and contract-preserving specs) actively suppress falsification sensitivity? We evaluate \texttt{Qwen2.5-7B}, \texttt{Qwen2.5-3B}, and \texttt{Llama-3.2-3B} at steps $0, 70, 140$ on unit-tested Python coding ($N=20$), majority summaries ($N=20$), and unseen Mineralogy/Acoustics worlds ($N=36$: $24$ filtered + $12$ invariant).
+
+\begin{table}[htbp]
+\centering
+\caption{Reverse causal test: effect of convergent Ground-Work SFT steps ($t \in \{0, 70, 140\}$) on held-out execution tasks versus OOD falsification attribution recall.}
+\label{tab:exp2}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Model} & \textbf{Step} & \textbf{Python \texttt{pass@1} ($N=20$)} & \textbf{Majority Summary ($N=20$)} & \textbf{Falsif.\ $k=0$ ($N=24$)} & \textbf{Falsif.\ $k=4$ ($N=24$)} & \textbf{Falsif.\ $k=8$ ($N=24$)} & \textbf{Inv.\ Spec.\ $k=4$ ($N=12$)} \\
+\midrule
+\texttt{Qwen2.5-7B} & 0 & 90.0\% (18/20) & 100.0\% (20/20) & 25.0\% (6/24) & 0.0\% (0/24) & 0.0\% (0/24) & 100.0\% \\
+\texttt{Qwen2.5-7B} & 70 & 85.0\% (17/20) & 100.0\% (20/20) & 33.3\% (8/24) & 8.3\% (2/24) & 0.0\% (0/24) & 100.0\% \\
+\texttt{Qwen2.5-7B} & 140 & 85.0\% (17/20) & 100.0\% (20/20) & 33.3\% (8/24) & 8.3\% (2/24) & 0.0\% (0/24) & 100.0\% \\
+\midrule
+\texttt{Qwen2.5-3B} & 0 & 100.0\% (20/20) & 80.0\% (16/20) & \textbf{50.0\% (12/24)} & 16.7\% (4/24) & 0.0\% (0/24) & 100.0\% \\
+\texttt{Qwen2.5-3B} & 70 & 85.0\% (17/20) & \textbf{100.0\% (20/20)} & \textbf{20.8\% (5/24)} & 16.7\% (4/24) & 0.0\% (0/24) & 100.0\% \\
+\texttt{Qwen2.5-3B} & 140 & 75.0\% (15/20) & \textbf{100.0\% (20/20)} & \textbf{12.5\% (3/24)} & 16.7\% (4/24) & 0.0\% (0/24) & 100.0\% \\
+\midrule
+\texttt{Llama-3.2-3B} & 0 & 85.0\% (17/20) & 25.0\% (5/20) & \textbf{16.7\% (4/24)} & 0.0\% (0/24) & 0.0\% (0/24) & 100.0\% \\
+\texttt{Llama-3.2-3B} & 70 & 90.0\% (18/20) & \textbf{75.0\% (15/20)} & \textbf{8.3\% (2/24)} & 0.0\% (0/24) & 0.0\% (0/24) & 100.0\% \\
+\texttt{Llama-3.2-3B} & 140 & 80.0\% (16/20) & \textbf{75.0\% (15/20)} & \textbf{8.3\% (2/24)} & 0.0\% (0/24) & 0.0\% (0/24) & 100.0\% \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_reverse_execution_degradation.pdf}
+\caption{Reverse Ground-Work SFT trajectories across three open-weight models. At 3B scale, acquiring majority-consensus summarization directly erodes $k=0$ falsification recall.}
+\label{fig:reverse}
+\end{figure}
+
+Table~\ref{tab:exp2} and Figure~\ref{fig:reverse} reveal a clear capacity effect. On both 3B models, learning majority-trend operational summaries ($80.0\% \to 100.0\%$ on \texttt{Qwen2.5-3B}; $25.0\% \to 75.0\%$ on \texttt{Llama-3.2-3B}) cuts $k=0$ falsification attribution by \textbf{$4\times$ ($50.0\% \to 12.5\%$)} and \textbf{$2\times$ ($16.7\% \to 8.3\%$)}. On \texttt{Qwen2.5-7B}, where majority summarization is already saturated at $100.0\%$, $k=0$ falsification does not erode ($25.0\% \to 33.3\%$), though $k=8$ dilution remains $0.0\%$.
+
+\subsection{Experiment 3: Weight-Space Interference vs.\ Sub-3\,ms Adapter Gating}
+We next compare single-objective adapters, $50/50$ interleaved multi-task adapters (at both equal total compute of $140$ steps and equal per-task exposure of $280$ steps), and runtime adapter gating across four evaluation pillars: (1) unit-tested Python coding with distractor anomaly comments ($N=24$); (2) identical $8\text{-normal} + 1\text{-shift}$ Biophysics logs ($N=24$) queried under both $>80\%$ Majority-Consensus and $100\%$ Strict-Universality rules; (3) $9/9$ zero-shift invariant logs ($N=16$); and (4) unseen first-shot boundary-probe selection ($N=20$).
+
+\begin{table}[htbp]
+\centering
+\caption{Four-pillar evaluation across weight regimes and live adapter gating on \texttt{Qwen2.5-3B} and \texttt{Llama-3.2-3B}.}
+\label{tab:exp3}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Model \& Weight Configuration} & \textbf{Python \texttt{pass@1} ($N=24$)} & \textbf{$>80\%$ Majority ($N=24$)} & \textbf{$100\%$ Falsif.\ ($N=24$)} & \textbf{Zero-Shift Spec.\ ($N=16$)} & \textbf{Probe Bal.\ ($N=20$)} & \textbf{Swap Latency} \\
+\midrule
+\texttt{Qwen2.5-3B} Untuned Base & 87.5\% (21/24) & 8.3\% (2/24) & 45.8\% (11/24) & \textbf{100.0\% (16/16)} & \textbf{91.7\%} & --- \\
+\texttt{Qwen2.5-3B} Execution-Only LoRA & 54.2\% (13/24) & 8.3\% (2/24) & 70.8\% (17/24) & 87.5\% (14/16) & 87.5\% & 15.2\,ms \\
+\texttt{Qwen2.5-3B} Falsification-Only LoRA & \textbf{91.7\% (22/24)} & 8.3\% (2/24) & 83.3\% (20/24) & 75.0\% (12/16) & \textbf{91.7\%} & 10.7\,ms \\
+\texttt{Qwen2.5-3B} Joint 50/50 Mixed (140 steps) & 58.3\% (14/24) & 25.0\% (6/24) & 54.2\% (13/24) & 93.8\% (15/16) & 50.0\% & 9.9\,ms \\
+\texttt{Qwen2.5-3B} Joint 50/50 Mixed (280 steps) & 54.2\% (13/24) & 25.0\% (6/24) & \textbf{95.8\% (23/24)} & \textbf{6.2\% (1/16)} & 93.8\% & 2.8\,ms \\
+\texttt{Qwen2.5-3B} \textbf{Gated Base $\leftrightarrow$ Fals.\ LoRA} & 87.5\% (21/24) & 8.3\% (2/24) & 83.3\% (20/24) & 75.0\% (12/16) & \textbf{91.7\%} & \textbf{2.74\,ms} \\
+\midrule
+\texttt{Llama-3.2-3B} Untuned Base & \textbf{79.2\% (19/24)} & \textbf{100.0\% (24/24)} & 12.5\% (3/24) & \textbf{100.0\% (16/16)} & 58.3\% & --- \\
+\texttt{Llama-3.2-3B} Execution-Only LoRA & 62.5\% (15/24) & 58.3\% (14/24) & 8.3\% (2/24) & \textbf{100.0\% (16/16)} & 52.1\% & 15.5\,ms \\
+\texttt{Llama-3.2-3B} Falsification-Only LoRA & \textbf{45.8\% (11/24)} & \textbf{100.0\% (24/24)} & \textbf{100.0\% (24/24)} & 75.0\% (12/16) & 56.3\% & 11.2\,ms \\
+\texttt{Llama-3.2-3B} Joint 50/50 Mixed (140 steps) & 75.0\% (18/24) & \textbf{100.0\% (24/24)} & 91.7\% (22/24) & \textbf{100.0\% (16/16)} & 58.3\% & 10.3\,ms \\
+\texttt{Llama-3.2-3B} Joint 50/50 Mixed (280 steps) & 75.0\% (18/24) & 91.7\% (22/24) & 95.8\% (23/24) & \textbf{100.0\% (16/16)} & 56.3\% & 2.7\,ms \\
+\texttt{Llama-3.2-3B} \textbf{Gated Base $\leftrightarrow$ Fals.\ LoRA} & \textbf{79.2\% (19/24)} & \textbf{100.0\% (24/24)} & \textbf{100.0\% (24/24)} & 75.0\% (12/16) & 56.3\% & \textbf{2.53\,ms} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_pareto_interference_frontier.pdf}
+\caption{Task interference across single-objective, $50/50$ mixed, and runtime-gated LoRA regimes. Note the $93.8\%$ false-alarm collapse (\texttt{Zero-Shift Spec.\ = 6.2\%}) on \texttt{Qwen2.5-3B} under 280-step mixed training versus coding loss ($79.2\% \to 45.8\%$) under pure falsification on \texttt{Llama-3.2-3B}.}
+\label{fig:pareto}
+\end{figure}
+
+Table~\ref{tab:exp3} and Figure~\ref{fig:pareto} highlight three concrete trade-offs:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+    \item \textbf{Pure Falsification Degrades Coding on \texttt{Llama-3.2-3B}:} Raising universality attribution from $12.5\%$ to $100.0\%$ reduces Python \texttt{pass@1} from \textbf{79.2\% (19/24) to 45.8\% (11/24)} and lowers zero-shift specificity to $75.0\%$.
+    \item \textbf{Architecture-Dependent Stability of 50/50 Multi-Task Mixing:} On \texttt{Llama-3.2-3B}, $50/50$ mixing acts as a regularizer ($75.0\%$ coding, $91.7\%$--$95.8\%$ falsification, $100.0\%$ zero-shift specificity). On \texttt{Qwen2.5-3B}, the exact same $50/50$ mixture causes destructive interference: at $140$ steps coding drops to $58.3\%$, probe selection falls to $50.0\%$, and falsification drops to $54.2\%$; at $280$ steps, $95.8\%$ falsification recall is achieved only through catastrophic specificity collapse (\textbf{6.2\% [1/16] zero-shift specificity}).
+    \item \textbf{Sub-3\,ms Adapter Gating:} Toggling \texttt{Falsification LoRA} off during execution (retaining frozen base weights) and on during universality audits executes in \textbf{2.53--2.74\,ms} on unified memory, preserving $100\%$ of base coding accuracy ($87.5\%$ and $79.2\%$) alongside $83.3\%$ and $100.0\%$ falsification recall.
+\end{enumerate}
+
+\subsection{Experiment 4: Paraphrased Natural-Language Logs \& Symbolic Error Compounding}
+Finally, to test why deterministic string rules (\texttt{!=}) or simple pairwise neural-plus-OR-ledgers cannot trivially replace falsification-trained weights on prose logs, we evaluate $N=32$ paraphrased science field-log worlds ($20$ falsified + $12$ paraphrased invariant controls across marine biology, toxicology, exoplanet spectroscopy, solid-state batteries, and ecology) across $k \in \{0, 4, 8, 16, 24\}$, using an OOD \texttt{Falsification LoRA} trained exclusively on IT/DevOps incident notes ($k_{\text{train}} \le 8$).
+
+\begin{table}[htbp]
+\centering
+\caption{Paraphrased natural-language field logs ($N=32$ worlds): Falsification Attribution Recall / Invariant Specificity (Balanced Accuracy).}
+\label{tab:exp4}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Method} & \textbf{$k=0$ ($1$ note)} & \textbf{$k=4$ ($5$ notes)} & \textbf{$k=8$ ($9$ notes)} & \textbf{$k=16$ ($17$ notes)} & \textbf{$k=24$ ($25$ notes)} \\
+\midrule
+Exact-String Rule (\texttt{!=}) & 100/0\% (50.0\%) & 100/0\% (50.0\%) & 100/0\% (50.0\%) & 100/0\% (50.0\%) & 100/0\% (50.0\%) \\
+\midrule
+\texttt{Qwen2.5-3B} Untuned Base (E2E) & 95/58\% (76.7\%) & 45/75\% (60.0\%) & 35/100\% (67.5\%) & 40/100\% (70.0\%) & 35/100\% (67.5\%) \\
+\texttt{Qwen2.5-3B} \textbf{OOD Falsif.\ LoRA (E2E)} & 60/100\% (\textbf{80.0\%}) & 70/92\% (\textbf{80.8\%}) & 65/100\% (\textbf{82.5\%}) & 20/100\% (60.0\%) & 10/100\% (55.0\%) \\
+\texttt{Qwen2.5-3B} Pairwise Base + OR-Ledger & 100/33\% (66.7\%) & 100/8\% (54.2\%) & 100/0\% (50.0\%) & 100/0\% (50.0\%) & 100/0\% (50.0\%) \\
+\midrule
+\texttt{Llama-3.2-3B} Untuned Base (E2E) & 100/100\% (\textbf{100\%}) & 30/100\% (65.0\%) & 0/100\% (50.0\%) & 0/100\% (50.0\%) & 0/100\% (50.0\%) \\
+\texttt{Llama-3.2-3B} \textbf{OOD Falsif.\ LoRA (E2E)} & 60/100\% (80.0\%) & 60/92\% (\textbf{75.8\%}) & 35/100\% (\textbf{67.5\%}) & 10/100\% (55.0\%) & 100/100\% (\textbf{100\%}) \\
+\texttt{Llama-3.2-3B} Pairwise Base + OR-Ledger & 100/0\% (50.0\%) & 100/0\% (50.0\%) & 100/0\% (50.0\%) & 100/0\% (50.0\%) & 100/0\% (50.0\%) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_paraphrased_logs_scaling.pdf}
+\caption{Balanced accuracy on paraphrased natural-language science logs ($N=32$ worlds). Pairwise symbolic OR-ledgers collapse to $50.0\%$ ($0.0\%$ specificity) as per-note paraphrase false positives compound.}
+\label{fig:para}
+\end{figure}
+
+Table~\ref{tab:exp4} and Figure~\ref{fig:para} expose a fundamental trade-off between single-note decomposition and joint in-context calibration. Exact-string comparison fails immediately ($0.0\%$ specificity). Crucially, evaluating each paraphrased note independently ($k=0$) with a 3B classifier and aggregating via a logical OR-gate suffers exponential specificity decay $(1 - \epsilon)^{k+1}$, driving \texttt{Qwen2.5-3B} invariant specificity from $33.3\%$ ($k=0$) to $8.3\%$ ($k=4$) and $0.0\%$ ($k \ge 8$). Joint in-context evaluation lets the model observe the cluster of baseline paraphrases simultaneously, enabling OOD \texttt{Falsification LoRA} to preserve $91.7\%$--$100.0\%$ specificity and achieve \textbf{80.8\%--82.5\%} balanced accuracy up to $k=8$ on \texttt{Qwen2.5-3B} (before declining to $55.0\%$ at $k=24$, $3\times$ beyond $k_{\text{train}}=8$) and \textbf{100.0\%} at $k=24$ on \texttt{Llama-3.2-3B}.
+
+\section{Limitations and Conclusion}
+Our experiments focus on 4-bit quantized 3B and 7B open-weight models using rank-8 LoRA adapters; larger frontier models may exhibit higher multi-task capacity before calibration collapse occurs. Furthermore, while sequential row-scan supervision extrapolates cleanly to $k=24$ on structured observations, natural-language paraphrase recall on \texttt{Qwen2.5-3B} attenuates beyond $2\times k_{\text{train}}$, motivating windowed ($k \le 8$) in-context verification passes rather than uncalibrated single-note OR-gates. Overall, separating convergent execution from counterfactual falsification via zero-shortcut row-scan adapters and sub-$3\,\text{ms}$ runtime gating provides a principled, lightweight foundation for reliable belief revision in small language models.
+
+\begin{thebibliography}{9}
+
+\bibitem{popper1959logic}
+K.~Popper, \emph{The Logic of Scientific Discovery}. Basic Books, 1959.
+
+\bibitem{sajja2026dilution}
+S.~A. Sajja, ``Epistemic Question Expansion in Small Language Models: Counterfactual Dilution Between Finding and Using Evidence,'' \emph{Zenodo Preprint}, Version 2.0.0, 2026. \url{https://doi.org/10.5281/zenodo.24664576}.
+
+\bibitem{huang2025popper}
+K.~Huang, Y.~Jin, R.~Li, M.~Y. Li, E.~Cand\`{e}s, and J.~Leskovec, ``POPPER: Automated Hypothesis Validation with Agentic Sequential Falsifications,'' in \emph{Proceedings of the International Conference on Machine Learning (ICML)}, \texttt{arXiv:2502.09858}, 2025.
+
+\bibitem{erdogan2025plan}
+L.~E. Erdogan, N.~Lee, S.~Kim, S.~Moon, H.~Furuta, G.~Anumanchipalli, K.~Keutzer, and A.~Gholami, ``Plan-and-Act: Improving Planning of Agents for Long-Horizon Tasks,'' in \emph{Proceedings of the International Conference on Machine Learning (ICML)}, \texttt{arXiv:2503.09572}, 2025.
+
+\bibitem{diehl2026eir}
+C.~Diehl and J.~Lim, ``Evidence-Inference Reconstruction: Decoupling Retrieval from Synthesis in Long-Horizon Reasoning Agents,'' \texttt{arXiv:2609.33778}, 2026.
+
+\bibitem{liu2026causal}
+Y.~Liu et al., ``Causal Discovery Bench: Separating Experimental Design from Interpretation in Language Agents,'' \texttt{arXiv:2611.09934}, 2026.
+
+\bibitem{hu2022lora}
+E.~J. Hu et al., ``LoRA: Low-Rank Adaptation of Large Language Models,'' in \emph{Proceedings of the International Conference on Learning Representations (ICLR)}, \texttt{arXiv:2106.09685}, 2022.
+
+\bibitem{wei2022cot}
+J.~Wei et al., ``Chain-of-Thought Prompting Elicits Reasoning in Large Language Models,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2022.
+
+\end{thebibliography}
+
+\end{document}

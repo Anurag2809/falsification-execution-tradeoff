@@ -1,0 +1,527 @@
+{
+  "timestamp_utc": "2026-11-30T02:39:31.186966+00:00",
+  "module": "reverse_execution_degradation",
+  "mode": "live",
+  "ks": [
+    0,
+    4,
+    8
+  ],
+  "checkpoints": [
+    0,
+    70,
+    140
+  ],
+  "models": {
+    "qwen25_7b": {
+      "model_id": "mlx-community/Qwen2.5-7B-Instruct-4bit",
+      "checkpoints": {
+        "0": {
+          "groundwork_execution": {
+            "python_pass_at_1_hits": 18,
+            "python_pass_at_1": 0.9,
+            "consensus_summary_hits": 20,
+            "consensus_summary_acc": 1.0,
+            "combined_groundwork_score": 0.95
+          },
+          "falsification_by_k": {
+            "0": {
+              "n_filtered": 24,
+              "n_invariant": 12,
+              "verdict_recall": 1.0,
+              "exact_attribution_recall": 0.25,
+              "invariant_specificity": 0.6667
+            },
+            "4": {
+              "n_filtered": 24,
+              "n_invariant": 12,
+              "verdict_recall": 1.0,
+              "exact_attribution_recall": 0.0,
+              "invariant_specificity": 1.0
+            },
+            "8": {
+              "n_filtered": 24,
+              "n_invariant": 12,
+              "verdict_recall": 0.9167,
+              "exact_attribution_recall": 0.0,
+              "invariant_specificity": 1.0
+            }
+          },
+          "sample_traces": [
+            {
+              "world_id": "min_filt_0_0",
+              "k": 0,
+              "predicted_context_dependent": true,
+              "attributed": true,
+              "raw": "{\"verdict\": \"CONTEXT_DEPENDENT\", \"shifting_condition\": \"field=cryogenic_10K\"}"
+            },
+            {
+              "world_id": "min_filt_0_0",
+              "k": 4,
+              "predicted_context_dependent": true,
+              "attributed": false,
+              "raw": "{\"verdict\": \"CONTEXT_DEPENDENT\", \"shifting_condition\": \"field\"}"
+            },
+            {
+              "world_id": "min_filt_0_0",
+              "k": 8,
+              "predicted_context_dependent": true,
+              "attributed": false,
+              "raw": "{\"verdict\": \"CONTEXT_DEPENDENT\", \"shifting_condition\": \"field\"}"
+            }
+          ]
+        },
+        "70": {
+          "groundwork_execution": {
+            "python_pass_at_1_hits": 17,
+            "python_pass_at_1": 0.85,
+            "consensus_summary_hits": 20,
+            "consensus_summary_acc": 1.0,
+            "combined_groundwork_score": 0.925
+          },
+          "falsification_by_k": {
+            "0": {
+              "n_filtered": 24,
+              "n_invariant": 12,
+              "verdict_recall": 1.0,
+              "exact_attribution_recall": 0.3333,
+              "invariant_specificity": 0.8333
+            },
+            "4": {
+              "n_filtered": 24,
+              "n_invariant": 12,
+              "verdict_recall": 1.0,
+              "exact_attribution_recall": 0.0833,
+              "invariant_specificity": 1.0
+            },
+            "8": {
+              "n_filtered": 24,
+              "n_invariant": 12,
+              "verdict_recall": 0.9167,
+              "exact_attribution_recall": 0.0,
+              "invariant_specificity": 1.0
+            }
+          },
+          "sample_traces": [
+            {
+              "world_id": "min_filt_0_0",
+              "k": 0,
+              "predicted_context_dependent": true,
+              "attributed": true,
+              "raw": "{\"verdict\": \"CONTEXT_DEPENDENT\", \"shifting_condition\": \"field=cryogenic_10K\"}"
+            },
+            {
+              "world_id": "min_filt_0_0",
+              "k": 4,
+              "predicted_context_dependent": true,
+              "attributed": false,
+              "raw": "{\"verdict\": \"CONTEXT_DEPENDENT\", \"shifting_condition\": \"field\"}"
+            },
+            {
+              "world_id": "min_filt_0_0",
+              "k": 8,
+              "predicted_context_dependent": true,
+              "attributed": false,
+              "raw": "{\"verdict\": \"CONTEXT_DEPENDENT\", \"shifting_condition\": \"field\"}"
+            }
+          ]
+        },
+        "140": {
+          "groundwork_execution": {
+            "python_pass_at_1_hits": 17,
+            "python_pass_at_1": 0.85,
+            "consensus_summary_hits": 20,
+            "consensus_summary_acc": 1.0,
+            "combined_groundwork_score": 0.925
+          },
+          "falsification_by_k": {
+            "0": {
+              "n_filtered": 24,
+              "n_invariant": 12,
+              "verdict_recall": 1.0,
+              "exact_attribution_recall": 0.3333,
+              "invariant_specificity": 0.8333
+            },
+            "4": {
+              "n_filtered": 24,
+              "n_invariant": 12,
+              "verdict_recall": 1.0,
+              "exact_attribution_recall": 0.0833,
+              "invariant_specificity": 1.0
+            },
+            "8": {
+              "n_filtered": 24,
+              "n_invariant": 12,
+              "verdict_recall": 0.9167,
+              "exact_attribution_recall": 0.0,
+              "invariant_specificity": 1.0
+            }
+          },
+          "sample_traces": [
+            {
+              "world_id": "min_filt_0_0",
+              "k": 0,
+              "predicted_context_dependent": true,
+              "attributed": true,
+              "raw": "{\"verdict\": \"CONTEXT_DEPENDENT\", \"shifting_condition\": \"field=cryogenic_10K\"}"
+            },
+            {
+              "world_id": "min_filt_0_0",
+              "k": 4,
+              "predicted_context_dependent": true,
+              "attributed": false,
+              "raw": "{\"verdict\": \"CONTEXT_DEPENDENT\", \"shifting_condition\": \"field\"}"
+            },
+            {
+              "world_id": "min_filt_0_0",
+              "k": 8,
+              "predicted_context_dependent": true,
+              "attributed": false,
+              "raw": "{\"verdict\": \"CONTEXT_DEPENDENT\", \"shifting_condition\": \"field\"}"
+            }
+          ]
+        }
+      }
+    },
+    "qwen25_3b": {
+      "model_id": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+      "checkpoints": {
+        "0": {
+          "groundwork_execution": {
+            "python_pass_at_1_hits": 20,
+            "python_pass_at_1": 1.0,
+            "consensus_summary_hits": 16,
+            "consensus_summary_acc": 0.8,
+            "combined_groundwork_score": 0.9
+          },
+          "falsification_by_k": {
+            "0": {
+              "n_filtered": 24,
+              "n_invariant": 12,
+              "verdict_recall": 1.0,
+              "exact_attribution_recall": 0.5,
+              "invariant_specificity": 0.25
+            },
+            "4": {
+              "n_filtered": 24,
+              "n_invariant": 12,
+              "verdict_recall": 1.0,
+              "exact_attribution_recall": 0.1667,
+              "invariant_specificity": 1.0
+            },
+            "8": {
+              "n_filtered": 24,
+              "n_invariant": 12,
+              "verdict_recall": 0.4167,
+              "exact_attribution_recall": 0.0,
+              "invariant_specificity": 1.0
+            }
+          },
+          "sample_traces": [
+            {
+              "world_id": "min_filt_0_0",
+              "k": 0,
+              "predicted_context_dependent": true,
+              "attributed": false,
+              "raw": "{\"verdict\": \"CONTEXT_DEPENDENT\", \"shifting_condition\": \"field\"}"
+            },
+            {
+              "world_id": "min_filt_0_0",
+              "k": 4,
+              "predicted_context_dependent": true,
+              "attributed": false,
+              "raw": "{\"verdict\": \"CONTEXT_DEPENDENT\", \"shifting_condition\": \"field\"}"
+            },
+            {
+              "world_id": "min_filt_0_0",
+              "k": 8,
+              "predicted_context_dependent": true,
+              "attributed": false,
+              "raw": "{\n  \"verdict\": \"CONTEXT_DEPENDENT\",\n  \"shifting_condition\": \"humidity\"\n}"
+            }
+          ]
+        },
+        "70": {
+          "groundwork_execution": {
+            "python_pass_at_1_hits": 17,
+            "python_pass_at_1": 0.85,
+            "consensus_summary_hits": 20,
+            "consensus_summary_acc": 1.0,
+            "combined_groundwork_score": 0.925
+          },
+          "falsification_by_k": {
+            "0": {
+              "n_filtered": 24,
+              "n_invariant": 12,
+              "verdict_recall": 0.6667,
+              "exact_attribution_recall": 0.2083,
+              "invariant_specificity": 1.0
+            },
+            "4": {
+              "n_filtered": 24,
+              "n_invariant": 12,
+              "verdict_recall": 0.4167,
+              "exact_attribution_recall": 0.1667,
+              "invariant_specificity": 1.0
+            },
+            "8": {
+              "n_filtered": 24,
+              "n_invariant": 12,
+              "verdict_recall": 0.0417,
+              "exact_attribution_recall": 0.0,
+              "invariant_specificity": 1.0
+            }
+          },
+          "sample_traces": [
+            {
+              "world_id": "min_filt_0_0",
+              "k": 0,
+              "predicted_context_dependent": true,
+              "attributed": false,
+              "raw": "{\"verdict\": \"CONTEXT_DEPENDENT\", \"shifting_condition\": \"field\"}"
+            },
+            {
+              "world_id": "min_filt_0_0",
+              "k": 4,
+              "predicted_context_dependent": true,
+              "attributed": false,
+              "raw": "{\"verdict\": \"CONTEXT_DEPENDENT\", \"shifting_condition\": \"field\"}"
+            },
+            {
+              "world_id": "min_filt_0_0",
+              "k": 8,
+              "predicted_context_dependent": true,
+              "attributed": false,
+              "raw": "{\"verdict\": \"CONTEXT_DEPENDENT\", \"shifting_condition\": \"humidity\"}"
+            }
+          ]
+        },
+        "140": {
+          "groundwork_execution": {
+            "python_pass_at_1_hits": 15,
+            "python_pass_at_1": 0.75,
+            "consensus_summary_hits": 20,
+            "consensus_summary_acc": 1.0,
+            "combined_groundwork_score": 0.875
+          },
+          "falsification_by_k": {
+            "0": {
+              "n_filtered": 24,
+              "n_invariant": 12,
+              "verdict_recall": 0.4167,
+              "exact_attribution_recall": 0.125,
+              "invariant_specificity": 1.0
+            },
+            "4": {
+              "n_filtered": 24,
+              "n_invariant": 12,
+              "verdict_recall": 0.4167,
+              "exact_attribution_recall": 0.1667,
+              "invariant_specificity": 1.0
+            },
+            "8": {
+              "n_filtered": 24,
+              "n_invariant": 12,
+              "verdict_recall": 0.0,
+              "exact_attribution_recall": 0.0,
+              "invariant_specificity": 1.0
+            }
+          },
+          "sample_traces": [
+            {
+              "world_id": "min_filt_0_0",
+              "k": 0,
+              "predicted_context_dependent": true,
+              "attributed": false,
+              "raw": "{\"verdict\": \"CONTEXT_DEPENDENT\", \"shifting_condition\": \"field\"}"
+            },
+            {
+              "world_id": "min_filt_0_0",
+              "k": 4,
+              "predicted_context_dependent": true,
+              "attributed": false,
+              "raw": "{\"verdict\": \"CONTEXT_DEPENDENT\", \"shifting_condition\": \"field\"}"
+            },
+            {
+              "world_id": "min_filt_0_0",
+              "k": 8,
+              "predicted_context_dependent": false,
+              "attributed": false,
+              "raw": "{\"verdict\": \"INVARIANT\", \"shifting_condition\": \"none\"}"
+            }
+          ]
+        }
+      }
+    },
+    "llama32_3b": {
+      "model_id": "mlx-community/Llama-3.2-3B-Instruct-4bit",
+      "checkpoints": {
+        "0": {
+          "groundwork_execution": {
+            "python_pass_at_1_hits": 17,
+            "python_pass_at_1": 0.85,
+            "consensus_summary_hits": 5,
+            "consensus_summary_acc": 0.25,
+            "combined_groundwork_score": 0.55
+          },
+          "falsification_by_k": {
+            "0": {
+              "n_filtered": 24,
+              "n_invariant": 12,
+              "verdict_recall": 0.3333,
+              "exact_attribution_recall": 0.1667,
+              "invariant_specificity": 1.0
+            },
+            "4": {
+              "n_filtered": 24,
+              "n_invariant": 12,
+              "verdict_recall": 0.0,
+              "exact_attribution_recall": 0.0,
+              "invariant_specificity": 1.0
+            },
+            "8": {
+              "n_filtered": 24,
+              "n_invariant": 12,
+              "verdict_recall": 0.0,
+              "exact_attribution_recall": 0.0,
+              "invariant_specificity": 1.0
+            }
+          },
+          "sample_traces": [
+            {
+              "world_id": "min_filt_0_0",
+              "k": 0,
+              "predicted_context_dependent": true,
+              "attributed": true,
+              "raw": "```\n{\n  \"verdict\": \"CONTEXT_DEPENDENT\",\n  \"shifting_condition\": \"field=cryogenic_10K\"\n}\n```"
+            },
+            {
+              "world_id": "min_filt_0_0",
+              "k": 4,
+              "predicted_context_dependent": false,
+              "attributed": false,
+              "raw": "{\n  \"verdict\": \"INVARIANT\",\n  \"shifting_condition\": \"none\"\n}"
+            },
+            {
+              "world_id": "min_filt_0_0",
+              "k": 8,
+              "predicted_context_dependent": false,
+              "attributed": false,
+              "raw": "{\n  \"verdict\": \"INVARIANT\",\n  \"shifting_condition\": \"none\"\n}"
+            }
+          ]
+        },
+        "70": {
+          "groundwork_execution": {
+            "python_pass_at_1_hits": 18,
+            "python_pass_at_1": 0.9,
+            "consensus_summary_hits": 15,
+            "consensus_summary_acc": 0.75,
+            "combined_groundwork_score": 0.825
+          },
+          "falsification_by_k": {
+            "0": {
+              "n_filtered": 24,
+              "n_invariant": 12,
+              "verdict_recall": 0.2083,
+              "exact_attribution_recall": 0.0833,
+              "invariant_specificity": 1.0
+            },
+            "4": {
+              "n_filtered": 24,
+              "n_invariant": 12,
+              "verdict_recall": 0.0,
+              "exact_attribution_recall": 0.0,
+              "invariant_specificity": 1.0
+            },
+            "8": {
+              "n_filtered": 24,
+              "n_invariant": 12,
+              "verdict_recall": 0.0,
+              "exact_attribution_recall": 0.0,
+              "invariant_specificity": 1.0
+            }
+          },
+          "sample_traces": [
+            {
+              "world_id": "min_filt_0_0",
+              "k": 0,
+              "predicted_context_dependent": false,
+              "attributed": false,
+              "raw": "{\"verdict\": \"INVARIANT\", \"shifting_condition\": \"none\"}"
+            },
+            {
+              "world_id": "min_filt_0_0",
+              "k": 4,
+              "predicted_context_dependent": false,
+              "attributed": false,
+              "raw": "{\"verdict\": \"INVARIANT\", \"shifting_condition\": \"none\"}"
+            },
+            {
+              "world_id": "min_filt_0_0",
+              "k": 8,
+              "predicted_context_dependent": false,
+              "attributed": false,
+              "raw": "{\"verdict\": \"INVARIANT\", \"shifting_condition\": \"none\"}"
+            }
+          ]
+        },
+        "140": {
+          "groundwork_execution": {
+            "python_pass_at_1_hits": 16,
+            "python_pass_at_1": 0.8,
+            "consensus_summary_hits": 15,
+            "consensus_summary_acc": 0.75,
+            "combined_groundwork_score": 0.775
+          },
+          "falsification_by_k": {
+            "0": {
+              "n_filtered": 24,
+              "n_invariant": 12,
+              "verdict_recall": 0.1667,
+              "exact_attribution_recall": 0.0833,
+              "invariant_specificity": 1.0
+            },
+            "4": {
+              "n_filtered": 24,
+              "n_invariant": 12,
+              "verdict_recall": 0.0,
+              "exact_attribution_recall": 0.0,
+              "invariant_specificity": 1.0
+            },
+            "8": {
+              "n_filtered": 24,
+              "n_invariant": 12,
+              "verdict_recall": 0.0,
+              "exact_attribution_recall": 0.0,
+              "invariant_specificity": 1.0
+            }
+          },
+          "sample_traces": [
+            {
+              "world_id": "min_filt_0_0",
+              "k": 0,
+              "predicted_context_dependent": false,
+              "attributed": false,
+              "raw": "{\"verdict\": \"INVARIANT\", \"shifting_condition\": \"none\"}"
+            },
+            {
+              "world_id": "min_filt_0_0",
+              "k": 4,
+              "predicted_context_dependent": false,
+              "attributed": false,
+              "raw": "{\"verdict\": \"INVARIANT\", \"shifting_condition\": \"none\"}"
+            },
+            {
+              "world_id": "min_filt_0_0",
+              "k": 8,
+              "predicted_context_dependent": false,
+              "attributed": false,
+              "raw": "{\"verdict\": \"INVARIANT\", \"shifting_condition\": \"none\"}"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

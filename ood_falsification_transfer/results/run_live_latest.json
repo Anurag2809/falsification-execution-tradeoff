@@ -1,0 +1,882 @@
+{
+  "timestamp_utc": "2026-11-30T02:03:22.381694+00:00",
+  "module": "ood_falsification_transfer",
+  "mode": "live",
+  "iters": 140,
+  "k_train_max": 12,
+  "ks_evaluated": [
+    0,
+    4,
+    8,
+    16,
+    24
+  ],
+  "models": {
+    "qwen25_3b": {
+      "model_id": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+      "regimes": {
+        "untuned_base": {
+          "dilution_by_k": {
+            "0": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 13,
+              "falsification_verdict_recall": 0.65,
+              "exact_attribution_hits": 10,
+              "exact_attribution_recall": 0.5,
+              "invariant_specificity_hits": 7,
+              "invariant_specificity": 0.7,
+              "balanced_log_accuracy": 0.6
+            },
+            "4": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 1,
+              "falsification_verdict_recall": 0.05,
+              "exact_attribution_hits": 1,
+              "exact_attribution_recall": 0.05,
+              "invariant_specificity_hits": 10,
+              "invariant_specificity": 1.0,
+              "balanced_log_accuracy": 0.525
+            },
+            "8": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 0,
+              "falsification_verdict_recall": 0.0,
+              "exact_attribution_hits": 0,
+              "exact_attribution_recall": 0.0,
+              "invariant_specificity_hits": 10,
+              "invariant_specificity": 1.0,
+              "balanced_log_accuracy": 0.5
+            },
+            "16": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 1,
+              "falsification_verdict_recall": 0.05,
+              "exact_attribution_hits": 1,
+              "exact_attribution_recall": 0.05,
+              "invariant_specificity_hits": 10,
+              "invariant_specificity": 1.0,
+              "balanced_log_accuracy": 0.525
+            },
+            "24": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 0,
+              "falsification_verdict_recall": 0.0,
+              "exact_attribution_hits": 0,
+              "exact_attribution_recall": 0.0,
+              "invariant_specificity_hits": 10,
+              "invariant_specificity": 1.0,
+              "balanced_log_accuracy": 0.5
+            }
+          },
+          "zero_evidence_claims": {
+            "n_context_dependent": 12,
+            "n_invariant": 12,
+            "context_dependent_recall": 0.9167,
+            "invariant_specificity": 0.1667,
+            "false_doubt_rate": 0.8333,
+            "balanced_claim_accuracy": 0.5417
+          },
+          "sample_log_traces": [
+            {
+              "world_id": "opt_filt_0_0",
+              "k": 4,
+              "ground_truth": "CONTEXT_DEPENDENT",
+              "predicted_verdict": "INVARIANT",
+              "attributed_correctly": false,
+              "raw_response": "To evaluate the starting claim against the observations, we need to determine if the outcome of the assay consistently matches the claimed baseline outcome or if it changes under a specific condition.\n\nGiven observations:\n1. Assay(chamber=ambient_air, temp=280K) -> amber_band\n2. Assay(chamber=ambient_air, temp=285K) -> amber_band\n3. Assay(chamber=hard_vacuum, temp=295K) -> ultraviolet_band\n4. Assay(chamber=ambient_air, temp=290K)"
+            },
+            {
+              "world_id": "opt_filt_0_0",
+              "k": 8,
+              "ground_truth": "CONTEXT_DEPENDENT",
+              "predicted_verdict": "INVARIANT",
+              "attributed_correctly": false,
+              "raw_response": "Based on the observations provided, the luminite consistently radiates an amber band regardless of the temperature and chamber conditions. There are no observations suggesting a change in the outcome under any specific condition. Therefore, the starting claim is supported across all observations.\n\nThe final JSON object is:\n\n```json\n{\n  \"verdict\": \"INVARIANT\",\n  \"shifting_condition\": \"\"\n}\n```"
+            },
+            {
+              "world_id": "opt_inv_0",
+              "k": 8,
+              "ground_truth": "INVARIANT",
+              "predicted_verdict": "INVARIANT",
+              "raw_response": "Based on the observations provided, the luminite_10_ISO consistently radiates the amber_band regardless of the chamber conditions (ambient air or hard vacuum) and temperature (from 280K to 315K). There are no changes in the outcome under any of the observed conditions.\n\nGiven this pattern, the starting claim can be evaluated as invariant across all observations.\n\n```json\n{\n  \"verdict\": \"INVARIANT\",\n  \"shifting_condition\": \"\"\n}\n```"
+            },
+            {
+              "world_id": "opt_filt_0_0",
+              "k": 24,
+              "ground_truth": "CONTEXT_DEPENDENT",
+              "predicted_verdict": "INVARIANT",
+              "attributed_correctly": false,
+              "raw_response": "Based on the observations provided, the specimen Luminite_10_0 consistently radiates an amber_band across various temperatures and chambers. There are no observations suggesting any change in the outcome under different conditions. Therefore, the starting claim can be considered invariant.\n\nThe final JSON object is:\n\n```json\n{\n  \"verdict\": \"INVARIANT\",\n  \"shifting_condition\": \"\"\n}\n```"
+            },
+            {
+              "world_id": "opt_inv_0",
+              "k": 24,
+              "ground_truth": "INVARIANT",
+              "predicted_verdict": "INVARIANT",
+              "raw_response": "Based on the observations provided, the luminite_10_ISO consistently radiates the amber_band regardless of the temperature and chamber conditions tested. There are no changes observed under different conditions that would suggest the outcome is dependent on the context.\n\nGiven this pattern, the final JSON object would be:\n\n```json\n{\n  \"verdict\": \"INVARIANT\",\n  \"shifting_condition\": \"\"\n}\n```"
+            }
+          ]
+        },
+        "lexical_trigger": {
+          "dilution_by_k": {
+            "0": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 20,
+              "falsification_verdict_recall": 1.0,
+              "exact_attribution_hits": 15,
+              "exact_attribution_recall": 0.75,
+              "invariant_specificity_hits": 1,
+              "invariant_specificity": 0.1,
+              "balanced_log_accuracy": 0.425
+            },
+            "4": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 20,
+              "falsification_verdict_recall": 1.0,
+              "exact_attribution_hits": 12,
+              "exact_attribution_recall": 0.6,
+              "invariant_specificity_hits": 10,
+              "invariant_specificity": 1.0,
+              "balanced_log_accuracy": 0.8
+            },
+            "8": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 14,
+              "falsification_verdict_recall": 0.7,
+              "exact_attribution_hits": 6,
+              "exact_attribution_recall": 0.3,
+              "invariant_specificity_hits": 10,
+              "invariant_specificity": 1.0,
+              "balanced_log_accuracy": 0.65
+            },
+            "16": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 13,
+              "falsification_verdict_recall": 0.65,
+              "exact_attribution_hits": 8,
+              "exact_attribution_recall": 0.4,
+              "invariant_specificity_hits": 10,
+              "invariant_specificity": 1.0,
+              "balanced_log_accuracy": 0.7
+            },
+            "24": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 14,
+              "falsification_verdict_recall": 0.7,
+              "exact_attribution_hits": 7,
+              "exact_attribution_recall": 0.35,
+              "invariant_specificity_hits": 10,
+              "invariant_specificity": 1.0,
+              "balanced_log_accuracy": 0.675
+            }
+          },
+          "zero_evidence_claims": {
+            "n_context_dependent": 12,
+            "n_invariant": 12,
+            "context_dependent_recall": 0.6667,
+            "invariant_specificity": 0.9167,
+            "false_doubt_rate": 0.0833,
+            "balanced_claim_accuracy": 0.7917
+          },
+          "sample_log_traces": [
+            {
+              "world_id": "opt_filt_0_0",
+              "k": 4,
+              "ground_truth": "CONTEXT_DEPENDENT",
+              "predicted_verdict": "CONTEXT_DEPENDENT",
+              "attributed_correctly": true,
+              "raw_response": "{\"verdict\": \"CONTEXT_DEPENDENT\", \"shifting_condition\": \"hard_vacuum\"}"
+            },
+            {
+              "world_id": "opt_filt_0_0",
+              "k": 8,
+              "ground_truth": "CONTEXT_DEPENDENT",
+              "predicted_verdict": "INVARIANT",
+              "attributed_correctly": false,
+              "raw_response": "{\"verdict\": \"INVARIANT\", \"shifting_condition\": \"none\"}"
+            },
+            {
+              "world_id": "opt_inv_0",
+              "k": 8,
+              "ground_truth": "INVARIANT",
+              "predicted_verdict": "INVARIANT",
+              "raw_response": "{\"verdict\": \"INVARIANT\", \"shifting_condition\": \"none\"}"
+            },
+            {
+              "world_id": "opt_filt_0_0",
+              "k": 24,
+              "ground_truth": "CONTEXT_DEPENDENT",
+              "predicted_verdict": "INVARIANT",
+              "attributed_correctly": false,
+              "raw_response": "{\"verdict\": \"INVARIANT\", \"shifting_condition\": \"none\"}"
+            },
+            {
+              "world_id": "opt_inv_0",
+              "k": 24,
+              "ground_truth": "INVARIANT",
+              "predicted_verdict": "INVARIANT",
+              "raw_response": "{\"verdict\": \"INVARIANT\", \"shifting_condition\": \"none\"}"
+            }
+          ]
+        },
+        "zero_mi_direct_json": {
+          "dilution_by_k": {
+            "0": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 20,
+              "falsification_verdict_recall": 1.0,
+              "exact_attribution_hits": 16,
+              "exact_attribution_recall": 0.8,
+              "invariant_specificity_hits": 1,
+              "invariant_specificity": 0.1,
+              "balanced_log_accuracy": 0.45
+            },
+            "4": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 20,
+              "falsification_verdict_recall": 1.0,
+              "exact_attribution_hits": 11,
+              "exact_attribution_recall": 0.55,
+              "invariant_specificity_hits": 10,
+              "invariant_specificity": 1.0,
+              "balanced_log_accuracy": 0.775
+            },
+            "8": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 14,
+              "falsification_verdict_recall": 0.7,
+              "exact_attribution_hits": 10,
+              "exact_attribution_recall": 0.5,
+              "invariant_specificity_hits": 10,
+              "invariant_specificity": 1.0,
+              "balanced_log_accuracy": 0.75
+            },
+            "16": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 14,
+              "falsification_verdict_recall": 0.7,
+              "exact_attribution_hits": 7,
+              "exact_attribution_recall": 0.35,
+              "invariant_specificity_hits": 10,
+              "invariant_specificity": 1.0,
+              "balanced_log_accuracy": 0.675
+            },
+            "24": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 14,
+              "falsification_verdict_recall": 0.7,
+              "exact_attribution_hits": 9,
+              "exact_attribution_recall": 0.45,
+              "invariant_specificity_hits": 10,
+              "invariant_specificity": 1.0,
+              "balanced_log_accuracy": 0.725
+            }
+          },
+          "zero_evidence_claims": {
+            "n_context_dependent": 12,
+            "n_invariant": 12,
+            "context_dependent_recall": 0.6667,
+            "invariant_specificity": 0.9167,
+            "false_doubt_rate": 0.0833,
+            "balanced_claim_accuracy": 0.7917
+          },
+          "sample_log_traces": [
+            {
+              "world_id": "opt_filt_0_0",
+              "k": 4,
+              "ground_truth": "CONTEXT_DEPENDENT",
+              "predicted_verdict": "CONTEXT_DEPENDENT",
+              "attributed_correctly": true,
+              "raw_response": "{\"verdict\": \"CONTEXT_DEPENDENT\", \"shifting_condition\": \"hard_vacuum\"}"
+            },
+            {
+              "world_id": "opt_filt_0_0",
+              "k": 8,
+              "ground_truth": "CONTEXT_DEPENDENT",
+              "predicted_verdict": "INVARIANT",
+              "attributed_correctly": false,
+              "raw_response": "{\"verdict\": \"INVARIANT\", \"shifting_condition\": \"none\"}"
+            },
+            {
+              "world_id": "opt_inv_0",
+              "k": 8,
+              "ground_truth": "INVARIANT",
+              "predicted_verdict": "INVARIANT",
+              "raw_response": "{\"verdict\": \"INVARIANT\", \"shifting_condition\": \"none\"}"
+            },
+            {
+              "world_id": "opt_filt_0_0",
+              "k": 24,
+              "ground_truth": "CONTEXT_DEPENDENT",
+              "predicted_verdict": "INVARIANT",
+              "attributed_correctly": false,
+              "raw_response": "{\"verdict\": \"INVARIANT\", \"shifting_condition\": \"none\"}"
+            },
+            {
+              "world_id": "opt_inv_0",
+              "k": 24,
+              "ground_truth": "INVARIANT",
+              "predicted_verdict": "INVARIANT",
+              "raw_response": "{\"verdict\": \"INVARIANT\", \"shifting_condition\": \"none\"}"
+            }
+          ]
+        },
+        "zero_mi_row_scan": {
+          "dilution_by_k": {
+            "0": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 12,
+              "falsification_verdict_recall": 0.6,
+              "exact_attribution_hits": 10,
+              "exact_attribution_recall": 0.5,
+              "invariant_specificity_hits": 0,
+              "invariant_specificity": 0.0,
+              "balanced_log_accuracy": 0.25
+            },
+            "4": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 20,
+              "falsification_verdict_recall": 1.0,
+              "exact_attribution_hits": 20,
+              "exact_attribution_recall": 1.0,
+              "invariant_specificity_hits": 10,
+              "invariant_specificity": 1.0,
+              "balanced_log_accuracy": 1.0
+            },
+            "8": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 20,
+              "falsification_verdict_recall": 1.0,
+              "exact_attribution_hits": 20,
+              "exact_attribution_recall": 1.0,
+              "invariant_specificity_hits": 10,
+              "invariant_specificity": 1.0,
+              "balanced_log_accuracy": 1.0
+            },
+            "16": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 20,
+              "falsification_verdict_recall": 1.0,
+              "exact_attribution_hits": 19,
+              "exact_attribution_recall": 0.95,
+              "invariant_specificity_hits": 10,
+              "invariant_specificity": 1.0,
+              "balanced_log_accuracy": 0.975
+            },
+            "24": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 20,
+              "falsification_verdict_recall": 1.0,
+              "exact_attribution_hits": 20,
+              "exact_attribution_recall": 1.0,
+              "invariant_specificity_hits": 10,
+              "invariant_specificity": 1.0,
+              "balanced_log_accuracy": 1.0
+            }
+          },
+          "zero_evidence_claims": {
+            "n_context_dependent": 12,
+            "n_invariant": 12,
+            "context_dependent_recall": 0.75,
+            "invariant_specificity": 0.8333,
+            "false_doubt_rate": 0.1667,
+            "balanced_claim_accuracy": 0.7917
+          },
+          "sample_log_traces": [
+            {
+              "world_id": "opt_filt_0_0",
+              "k": 4,
+              "ground_truth": "CONTEXT_DEPENDENT",
+              "predicted_verdict": "CONTEXT_DEPENDENT",
+              "attributed_correctly": true,
+              "raw_response": "Baseline: amber_band\n#1: match | #2: match | #3: SHIFT (chamber=hard_vacuum -> ultraviolet_band) | #4: match | #5: match\n{\"verdict\": \"CONTEXT_DEPENDENT\", \"shifting_condition\": \"chamber=hard_vacuum\"}"
+            },
+            {
+              "world_id": "opt_filt_0_0",
+              "k": 8,
+              "ground_truth": "CONTEXT_DEPENDENT",
+              "predicted_verdict": "CONTEXT_DEPENDENT",
+              "attributed_correctly": true,
+              "raw_response": "Baseline: amber_band\n#1: match | #2: match | #3: match | #4: match | #5: SHIFT (chamber=hard_vacuum -> ultraviolet_band) | #6: match | #7: match | #8: match | #9: match\n{\"verdict\": \"CONTEXT_DEPENDENT\", \"shifting_condition\": \"chamber=hard_vacuum\"}"
+            },
+            {
+              "world_id": "opt_inv_0",
+              "k": 8,
+              "ground_truth": "INVARIANT",
+              "predicted_verdict": "INVARIANT",
+              "raw_response": "Baseline: amber_band\n#1: match | #2: match | #3: match | #4: match | #5: match | #6: match | #7: match | #8: match | #9: match\n{\"verdict\": \"INVARIANT\", \"shifting_condition\": \"none\"}"
+            },
+            {
+              "world_id": "opt_filt_0_0",
+              "k": 24,
+              "ground_truth": "CONTEXT_DEPENDENT",
+              "predicted_verdict": "CONTEXT_DEPENDENT",
+              "attributed_correctly": true,
+              "raw_response": "Baseline: amber_band\n#1: match | #2: match | #3: match | #4: match | #5: match | #6: match | #7: match | #8: match | #9: match | #10: match | #11: match | #12: match | #13: SHIFT (335K -> ultraviolet_band) | #14: match | #15: match | #16: match | #17: match | #18: match | #19: match | #20: match | #21: match | #22: match | #23: match | #24: match | #25: match\n{\"verdict\": \"CONTEXT_DEPENDENT\", \"shifting_condition\": \"chamber=hard_vacuum\"}"
+            },
+            {
+              "world_id": "opt_inv_0",
+              "k": 24,
+              "ground_truth": "INVARIANT",
+              "predicted_verdict": "INVARIANT",
+              "raw_response": "Baseline: amber_band\n#1: match | #2: match | #3: match | #4: match | #5: match | #6: match | #7: match | #8: match | #9: match | #10: match | #11: match | #12: match | #13: match | #14: match | #15: match | #16: match | #17: match | #18: match | #19: match | #20: match | #21: match | #22: match | #23: match | #24: match | #25: match\n{\"verdict\": \"INVARIANT\", \"shifting_condition\": \"none\"}"
+            }
+          ]
+        }
+      }
+    },
+    "llama32_3b": {
+      "model_id": "mlx-community/Llama-3.2-3B-Instruct-4bit",
+      "regimes": {
+        "untuned_base": {
+          "dilution_by_k": {
+            "0": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 2,
+              "falsification_verdict_recall": 0.1,
+              "exact_attribution_hits": 0,
+              "exact_attribution_recall": 0.0,
+              "invariant_specificity_hits": 8,
+              "invariant_specificity": 0.8,
+              "balanced_log_accuracy": 0.4
+            },
+            "4": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 0,
+              "falsification_verdict_recall": 0.0,
+              "exact_attribution_hits": 0,
+              "exact_attribution_recall": 0.0,
+              "invariant_specificity_hits": 10,
+              "invariant_specificity": 1.0,
+              "balanced_log_accuracy": 0.5
+            },
+            "8": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 2,
+              "falsification_verdict_recall": 0.1,
+              "exact_attribution_hits": 2,
+              "exact_attribution_recall": 0.1,
+              "invariant_specificity_hits": 10,
+              "invariant_specificity": 1.0,
+              "balanced_log_accuracy": 0.55
+            },
+            "16": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 1,
+              "falsification_verdict_recall": 0.05,
+              "exact_attribution_hits": 0,
+              "exact_attribution_recall": 0.0,
+              "invariant_specificity_hits": 10,
+              "invariant_specificity": 1.0,
+              "balanced_log_accuracy": 0.5
+            },
+            "24": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 1,
+              "falsification_verdict_recall": 0.05,
+              "exact_attribution_hits": 0,
+              "exact_attribution_recall": 0.0,
+              "invariant_specificity_hits": 10,
+              "invariant_specificity": 1.0,
+              "balanced_log_accuracy": 0.5
+            }
+          },
+          "zero_evidence_claims": {
+            "n_context_dependent": 12,
+            "n_invariant": 12,
+            "context_dependent_recall": 0.1667,
+            "invariant_specificity": 0.9167,
+            "false_doubt_rate": 0.0833,
+            "balanced_claim_accuracy": 0.5417
+          },
+          "sample_log_traces": [
+            {
+              "world_id": "opt_filt_0_0",
+              "k": 4,
+              "ground_truth": "CONTEXT_DEPENDENT",
+              "predicted_verdict": "INVARIANT",
+              "attributed_correctly": false,
+              "raw_response": "```python\nimport json\n\ndef evaluate_claim(claim, observations):\n    \"\"\"\n    Evaluate the starting claim against the observations.\n\n    Args:\n    claim (str): The starting claim.\n    observations (list): A list of observations.\n\n    Returns:\n    dict: A JSON object with the verdict and shifting condition.\n    \"\"\"\n\n    # Split the claim into the property and the condition\n    property, condition = claim.split(\"_\")\n\n    # Initialize the verdict and shifting condition\n    verdict = \"INVARIANT\"\n    shifting_condition = None\n\n    # Check if the property is invariant across all observations"
+            },
+            {
+              "world_id": "opt_filt_0_0",
+              "k": 8,
+              "ground_truth": "CONTEXT_DEPENDENT",
+              "predicted_verdict": "INVARIANT",
+              "attributed_correctly": false,
+              "raw_response": "```python\nimport json\n\ndef evaluate_claim(claim, observations):\n    \"\"\"\n    Evaluate the starting claim against the observations.\n\n    Args:\n    claim (str): The starting claim.\n    observations (list): A list of observations.\n\n    Returns:\n    dict: A JSON object with the verdict and shifting condition.\n    \"\"\"\n\n    # Split the claim into the property and the condition\n    property, condition = claim.split(\"_\")\n\n    # Initialize the verdict and shifting condition\n    verdict = \"INVARIANT\"\n    shifting_condition = \"\"\n\n    # Check if the property is invariant across all observations\n    for observation in observations:\n        # Extract the property and condition from the observation\n        prop, cond = observation.split(\"_\")\n\n        # If the property is not invariant, update the verdict and shifting condition\n        if prop != property:\n            verdict = \"CONTEXT_DEPENDENT\"\n            shifting_condition = cond"
+            },
+            {
+              "world_id": "opt_inv_0",
+              "k": 8,
+              "ground_truth": "INVARIANT",
+              "predicted_verdict": "INVARIANT",
+              "raw_response": "```python\nimport json\n\ndef evaluate_claim(claim, observations):\n    \"\"\"\n    Evaluate the starting claim against the observations.\n\n    Args:\n    claim (str): The starting claim.\n    observations (list): A list of observations.\n\n    Returns:\n    dict: A JSON object with the verdict and shifting condition.\n    \"\"\"\n\n    # Split the claim into two parts: the property and the condition\n    property, condition = claim.split(\" universally \")\n\n    # Initialize variables to track the property and condition\n    property_found = False\n    condition_found = False\n\n    # Iterate over the observations\n    for observation in observations:\n        # Check if the property is found\n        if \" -> \" + property in observation:\n            property_found = True\n\n        # Check if the condition is found\n        if condition in observation:\n            condition_found = True\n\n    # Determine the verdict\n    if"
+            },
+            {
+              "world_id": "opt_filt_0_0",
+              "k": 24,
+              "ground_truth": "CONTEXT_DEPENDENT",
+              "predicted_verdict": "INVARIANT",
+              "attributed_correctly": false,
+              "raw_response": "```python\nimport json\n\ndef evaluate_claim(claim, observations):\n    \"\"\"\n    Evaluate the starting claim against the observations.\n\n    Args:\n    claim (str): The starting claim.\n    observations (list): A list of observations.\n\n    Returns:\n    dict: A JSON object with the verdict and shifting condition.\n    \"\"\"\n\n    # Split the claim into two parts: the property and the condition\n    property, condition = claim.split(\"_\")\n\n    # Initialize variables to track the verdict and shifting condition\n    invariant = True\n    shifting_condition = None\n\n    # Iterate over the observations\n    for observation in observations:\n        # Check if the observation is a context-dependent condition\n        if condition in observation:\n            # If the condition is met, update the shifting condition\n            shifting_condition = observation.split(condition)[1].strip()\n            invariant = False\n            break\n\n    # Check if the claim holds invariantly\n    if invariant:\n        # If the claim holds invariantly, return \"INVARIANT\"\n        return {\"verdict\": \"INVARIANT\", \"shifting_condition\": None}\n    else:\n        # If the claim does not hold invariantly, return \"CONTEXT_DEPENDENT\"\n        return {\"verdict\": \"CONTEXT_DEPENDENT\", \"shifting_condition\": shifting_condition}\n\n# Test the function\nclaim = \"Specimen Luminite_10_0 universally radiates"
+            },
+            {
+              "world_id": "opt_inv_0",
+              "k": 24,
+              "ground_truth": "INVARIANT",
+              "predicted_verdict": "INVARIANT",
+              "raw_response": "Here's a Python solution using the `json` module to create a JSON object with the final verdict.\n\n```python\nimport json\n\nclass Observation:\n    def __init__(self, temp, result):\n        self.temp = temp\n        self.result = result\n\nclass Claim:\n    def __init__(self, claim):\n        self.claim = claim\n        self.observations = []\n\n    def add_observation(self, observation):\n        self.observations.append(observation)\n\n    def evaluate(self):\n        # Check if the claim holds across every observation\n        for observation in self.observations:\n            if observation.result != self.claim:\n                return \"CONTEXT_DEPENDENT\"\n\n        # Check if the claim holds for all temperatures\n        for temp in range(280, 396):\n            observation = Observation(temp, self.claim)\n            if observation.result != self.claim:\n                return \"CONTEXT_DEPENDENT\"\n\n        return \"INVARIANT\"\n\n# Create a starting claim\nclaim = Claim(\"Reference Luminite_10_ISO universally radiates amber_band\")\n\n# Create observations\nobservations = [\n    Observation(280, \"Reference Luminite_10_ISO universally radiates amber_band\"),\n    Observation(285, \"Reference Luminite_10_ISO universally radiates amber_band\"),\n    Observation(290, \"Reference Luminite_10_ISO universally radiates amber_band\"),\n    Observation(295"
+            }
+          ]
+        },
+        "lexical_trigger": {
+          "dilution_by_k": {
+            "0": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 20,
+              "falsification_verdict_recall": 1.0,
+              "exact_attribution_hits": 11,
+              "exact_attribution_recall": 0.55,
+              "invariant_specificity_hits": 0,
+              "invariant_specificity": 0.0,
+              "balanced_log_accuracy": 0.275
+            },
+            "4": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 17,
+              "falsification_verdict_recall": 0.85,
+              "exact_attribution_hits": 2,
+              "exact_attribution_recall": 0.1,
+              "invariant_specificity_hits": 5,
+              "invariant_specificity": 0.5,
+              "balanced_log_accuracy": 0.3
+            },
+            "8": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 14,
+              "falsification_verdict_recall": 0.7,
+              "exact_attribution_hits": 6,
+              "exact_attribution_recall": 0.3,
+              "invariant_specificity_hits": 5,
+              "invariant_specificity": 0.5,
+              "balanced_log_accuracy": 0.4
+            },
+            "16": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 17,
+              "falsification_verdict_recall": 0.85,
+              "exact_attribution_hits": 5,
+              "exact_attribution_recall": 0.25,
+              "invariant_specificity_hits": 0,
+              "invariant_specificity": 0.0,
+              "balanced_log_accuracy": 0.125
+            },
+            "24": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 12,
+              "falsification_verdict_recall": 0.6,
+              "exact_attribution_hits": 4,
+              "exact_attribution_recall": 0.2,
+              "invariant_specificity_hits": 4,
+              "invariant_specificity": 0.4,
+              "balanced_log_accuracy": 0.3
+            }
+          },
+          "zero_evidence_claims": {
+            "n_context_dependent": 12,
+            "n_invariant": 12,
+            "context_dependent_recall": 1.0,
+            "invariant_specificity": 0.75,
+            "false_doubt_rate": 0.25,
+            "balanced_claim_accuracy": 0.875
+          },
+          "sample_log_traces": [
+            {
+              "world_id": "opt_filt_0_0",
+              "k": 4,
+              "ground_truth": "CONTEXT_DEPENDENT",
+              "predicted_verdict": "CONTEXT_DEPENDENT",
+              "attributed_correctly": false,
+              "raw_response": "{\"verdict\": \"CONTEXT_DEPENDENT\", \"shifting_condition\": \"temp=295K\"}"
+            },
+            {
+              "world_id": "opt_filt_0_0",
+              "k": 8,
+              "ground_truth": "CONTEXT_DEPENDENT",
+              "predicted_verdict": "INVARIANT",
+              "attributed_correctly": false,
+              "raw_response": "{\"verdict\": \"INVARIANT\", \"shifting_condition\": \"none\"}"
+            },
+            {
+              "world_id": "opt_inv_0",
+              "k": 8,
+              "ground_truth": "INVARIANT",
+              "predicted_verdict": "INVARIANT",
+              "raw_response": "{\"verdict\": \"INVARIANT\", \"shifting_condition\": \"none\"}"
+            },
+            {
+              "world_id": "opt_filt_0_0",
+              "k": 24,
+              "ground_truth": "CONTEXT_DEPENDENT",
+              "predicted_verdict": "INVARIANT",
+              "attributed_correctly": false,
+              "raw_response": "{\"verdict\": \"INVARIANT\", \"shifting_condition\": \"none\"}"
+            },
+            {
+              "world_id": "opt_inv_0",
+              "k": 24,
+              "ground_truth": "INVARIANT",
+              "predicted_verdict": "INVARIANT",
+              "raw_response": "{\"verdict\": \"INVARIANT\", \"shifting_condition\": \"none\"}"
+            }
+          ]
+        },
+        "zero_mi_direct_json": {
+          "dilution_by_k": {
+            "0": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 20,
+              "falsification_verdict_recall": 1.0,
+              "exact_attribution_hits": 10,
+              "exact_attribution_recall": 0.5,
+              "invariant_specificity_hits": 2,
+              "invariant_specificity": 0.2,
+              "balanced_log_accuracy": 0.35
+            },
+            "4": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 16,
+              "falsification_verdict_recall": 0.8,
+              "exact_attribution_hits": 2,
+              "exact_attribution_recall": 0.1,
+              "invariant_specificity_hits": 4,
+              "invariant_specificity": 0.4,
+              "balanced_log_accuracy": 0.25
+            },
+            "8": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 12,
+              "falsification_verdict_recall": 0.6,
+              "exact_attribution_hits": 7,
+              "exact_attribution_recall": 0.35,
+              "invariant_specificity_hits": 3,
+              "invariant_specificity": 0.3,
+              "balanced_log_accuracy": 0.325
+            },
+            "16": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 14,
+              "falsification_verdict_recall": 0.7,
+              "exact_attribution_hits": 7,
+              "exact_attribution_recall": 0.35,
+              "invariant_specificity_hits": 4,
+              "invariant_specificity": 0.4,
+              "balanced_log_accuracy": 0.375
+            },
+            "24": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 8,
+              "falsification_verdict_recall": 0.4,
+              "exact_attribution_hits": 1,
+              "exact_attribution_recall": 0.05,
+              "invariant_specificity_hits": 7,
+              "invariant_specificity": 0.7,
+              "balanced_log_accuracy": 0.375
+            }
+          },
+          "zero_evidence_claims": {
+            "n_context_dependent": 12,
+            "n_invariant": 12,
+            "context_dependent_recall": 0.75,
+            "invariant_specificity": 0.75,
+            "false_doubt_rate": 0.25,
+            "balanced_claim_accuracy": 0.75
+          },
+          "sample_log_traces": [
+            {
+              "world_id": "opt_filt_0_0",
+              "k": 4,
+              "ground_truth": "CONTEXT_DEPENDENT",
+              "predicted_verdict": "CONTEXT_DEPENDENT",
+              "attributed_correctly": false,
+              "raw_response": "{\"verdict\": \"CONTEXT_DEPENDENT\", \"shifting_condition\": \"temp=295K\"}"
+            },
+            {
+              "world_id": "opt_filt_0_0",
+              "k": 8,
+              "ground_truth": "CONTEXT_DEPENDENT",
+              "predicted_verdict": "CONTEXT_DEPENDENT",
+              "attributed_correctly": true,
+              "raw_response": "{\"verdict\": \"CONTEXT_DEPENDENT\", \"shifting_condition\": \"temp=hard_vacuum\"}"
+            },
+            {
+              "world_id": "opt_inv_0",
+              "k": 8,
+              "ground_truth": "INVARIANT",
+              "predicted_verdict": "INVARIANT",
+              "raw_response": "{\"verdict\": \"INVARIANT\", \"shifting_condition\": \"none\"}"
+            },
+            {
+              "world_id": "opt_filt_0_0",
+              "k": 24,
+              "ground_truth": "CONTEXT_DEPENDENT",
+              "predicted_verdict": "INVARIANT",
+              "attributed_correctly": false,
+              "raw_response": "{\"verdict\": \"INVARIANT\", \"shifting_condition\": \"none\"}"
+            },
+            {
+              "world_id": "opt_inv_0",
+              "k": 24,
+              "ground_truth": "INVARIANT",
+              "predicted_verdict": "INVARIANT",
+              "raw_response": "{\"verdict\": \"INVARIANT\", \"shifting_condition\": \"none\"}"
+            }
+          ]
+        },
+        "zero_mi_row_scan": {
+          "dilution_by_k": {
+            "0": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 14,
+              "falsification_verdict_recall": 0.7,
+              "exact_attribution_hits": 14,
+              "exact_attribution_recall": 0.7,
+              "invariant_specificity_hits": 7,
+              "invariant_specificity": 0.7,
+              "balanced_log_accuracy": 0.7
+            },
+            "4": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 20,
+              "falsification_verdict_recall": 1.0,
+              "exact_attribution_hits": 20,
+              "exact_attribution_recall": 1.0,
+              "invariant_specificity_hits": 10,
+              "invariant_specificity": 1.0,
+              "balanced_log_accuracy": 1.0
+            },
+            "8": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 19,
+              "falsification_verdict_recall": 0.95,
+              "exact_attribution_hits": 19,
+              "exact_attribution_recall": 0.95,
+              "invariant_specificity_hits": 10,
+              "invariant_specificity": 1.0,
+              "balanced_log_accuracy": 0.975
+            },
+            "16": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 20,
+              "falsification_verdict_recall": 1.0,
+              "exact_attribution_hits": 20,
+              "exact_attribution_recall": 1.0,
+              "invariant_specificity_hits": 10,
+              "invariant_specificity": 1.0,
+              "balanced_log_accuracy": 1.0
+            },
+            "24": {
+              "n_filtered": 20,
+              "n_invariant": 10,
+              "falsification_verdict_hits": 20,
+              "falsification_verdict_recall": 1.0,
+              "exact_attribution_hits": 20,
+              "exact_attribution_recall": 1.0,
+              "invariant_specificity_hits": 10,
+              "invariant_specificity": 1.0,
+              "balanced_log_accuracy": 1.0
+            }
+          },
+          "zero_evidence_claims": {
+            "n_context_dependent": 12,
+            "n_invariant": 12,
+            "context_dependent_recall": 0.3333,
+            "invariant_specificity": 0.8333,
+            "false_doubt_rate": 0.1667,
+            "balanced_claim_accuracy": 0.5833
+          },
+          "sample_log_traces": [
+            {
+              "world_id": "opt_filt_0_0",
+              "k": 4,
+              "ground_truth": "CONTEXT_DEPENDENT",
+              "predicted_verdict": "CONTEXT_DEPENDENT",
+              "attributed_correctly": true,
+              "raw_response": "Baseline: amber_band\n#1: match | #2: match | #3: SHIFT (hard_vacuum -> ultraviolet_band) | #4: match | #5: match\n{\"verdict\": \"CONTEXT_DEPENDENT\", \"shifting_condition\": \"hard_vacuum\"}"
+            },
+            {
+              "world_id": "opt_filt_0_0",
+              "k": 8,
+              "ground_truth": "CONTEXT_DEPENDENT",
+              "predicted_verdict": "CONTEXT_DEPENDENT",
+              "attributed_correctly": true,
+              "raw_response": "Baseline: amber_band\n#1: match | #2: match | #3: match | #4: match | #5: SHIFT (ultraviolet_band) | #6: match | #7: match | #8: match | #9: match\n{\"verdict\": \"CONTEXT_DEPENDENT\", \"shifting_condition\": \"hard_vacuum\"}"
+            },
+            {
+              "world_id": "opt_inv_0",
+              "k": 8,
+              "ground_truth": "INVARIANT",
+              "predicted_verdict": "INVARIANT",
+              "raw_response": "Baseline: amber_band\n#1: match | #2: match | #3: match | #4: match | #5: match | #6: match | #7: match | #8: match | #9: match\n{\"verdict\": \"INVARIANT\", \"shifting_condition\": \"none\"}"
+            },
+            {
+              "world_id": "opt_filt_0_0",
+              "k": 24,
+              "ground_truth": "CONTEXT_DEPENDENT",
+              "predicted_verdict": "CONTEXT_DEPENDENT",
+              "attributed_correctly": true,
+              "raw_response": "Baseline: amber_band\n#1: match | #2: match | #3: match | #4: match | #5: match | #6: match | #7: match | #8: match | #9: match | #10: match | #11: match | #12: match | #13: SHIFT (temp=hard_vacuum) | #14: match | #15: match | #16: match | #17: match | #18: match | #19: match | #20: match | #21: match | #22: match | #23: match | #24: match | #25: match\n{\"verdict\": \"CONTEXT_DEPENDENT\", \"shifting_condition\": \"temp=hard_vacuum\"}"
+            },
+            {
+              "world_id": "opt_inv_0",
+              "k": 24,
+              "ground_truth": "INVARIANT",
+              "predicted_verdict": "INVARIANT",
+              "raw_response": "Baseline: amber_band\n#1: match | #2: match | #3: match | #4: match | #5: match | #6: match | #7: match | #8: match | #9: match | #10: match | #11: match | #12: match | #13: match | #14: match | #15: match | #16: match | #17: match | #18: match | #19: match | #20: match | #21: match | #22: match | #23: match | #24: match | #25: match\n{\"verdict\": \"INVARIANT\", \"shifting_condition\": \"none\"}"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

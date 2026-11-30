@@ -1,0 +1,4 @@
+mlx>=0.32.0
+mlx-lm>=0.32.0
+matplotlib>=3.9.0
+pytest>=8.0.0

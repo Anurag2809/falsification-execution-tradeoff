@@ -1,0 +1,9 @@
+[project]
+name = "falsification-execution-tradeoff"
+version = "1.0.0"
+description = "Weight-space trade-offs between convergent execution and counterfactual falsification in small language models"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

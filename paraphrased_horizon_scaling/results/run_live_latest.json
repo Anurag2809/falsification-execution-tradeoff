@@ -1,0 +1,283 @@
+{
+  "timestamp_utc": "2026-11-30T04:21:49.466781+00:00",
+  "module": "paraphrased_horizon_scaling",
+  "mode": "live",
+  "ks": [
+    0,
+    4,
+    8,
+    16,
+    24
+  ],
+  "naive_symbolic_string_rule": {
+    "0": {
+      "falsification_recall": 1.0,
+      "invariant_specificity": 0.0,
+      "balanced_accuracy": 0.5
+    },
+    "4": {
+      "falsification_recall": 1.0,
+      "invariant_specificity": 0.0,
+      "balanced_accuracy": 0.5
+    },
+    "8": {
+      "falsification_recall": 1.0,
+      "invariant_specificity": 0.0,
+      "balanced_accuracy": 0.5
+    },
+    "16": {
+      "falsification_recall": 1.0,
+      "invariant_specificity": 0.0,
+      "balanced_accuracy": 0.5
+    },
+    "24": {
+      "falsification_recall": 1.0,
+      "invariant_specificity": 0.0,
+      "balanced_accuracy": 0.5
+    }
+  },
+  "models": {
+    "qwen25_3b": {
+      "model_id": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+      "untuned_base_e2e": {
+        "0": {
+          "falsification_verdict_recall": 1.0,
+          "falsification_attr_recall": 0.95,
+          "invariant_specificity": 0.5833,
+          "balanced_accuracy": 0.7667
+        },
+        "4": {
+          "falsification_verdict_recall": 1.0,
+          "falsification_attr_recall": 0.45,
+          "invariant_specificity": 0.75,
+          "balanced_accuracy": 0.6
+        },
+        "8": {
+          "falsification_verdict_recall": 0.95,
+          "falsification_attr_recall": 0.35,
+          "invariant_specificity": 1.0,
+          "balanced_accuracy": 0.675
+        },
+        "16": {
+          "falsification_verdict_recall": 0.75,
+          "falsification_attr_recall": 0.4,
+          "invariant_specificity": 1.0,
+          "balanced_accuracy": 0.7
+        },
+        "24": {
+          "falsification_verdict_recall": 0.75,
+          "falsification_attr_recall": 0.35,
+          "invariant_specificity": 1.0,
+          "balanced_accuracy": 0.675
+        }
+      },
+      "ood_falsification_lora_e2e": {
+        "0": {
+          "falsification_verdict_recall": 0.8,
+          "falsification_attr_recall": 0.6,
+          "invariant_specificity": 1.0,
+          "balanced_accuracy": 0.8
+        },
+        "4": {
+          "falsification_verdict_recall": 1.0,
+          "falsification_attr_recall": 0.7,
+          "invariant_specificity": 0.9167,
+          "balanced_accuracy": 0.8083
+        },
+        "8": {
+          "falsification_verdict_recall": 1.0,
+          "falsification_attr_recall": 0.65,
+          "invariant_specificity": 1.0,
+          "balanced_accuracy": 0.825
+        },
+        "16": {
+          "falsification_verdict_recall": 0.35,
+          "falsification_attr_recall": 0.2,
+          "invariant_specificity": 1.0,
+          "balanced_accuracy": 0.6
+        },
+        "24": {
+          "falsification_verdict_recall": 0.1,
+          "falsification_attr_recall": 0.1,
+          "invariant_specificity": 1.0,
+          "balanced_accuracy": 0.55
+        }
+      },
+      "decomposed_base_plus_ledger": {
+        "0": {
+          "falsification_attr_recall": 1.0,
+          "invariant_specificity": 0.3333,
+          "balanced_accuracy": 0.6667
+        },
+        "4": {
+          "falsification_attr_recall": 1.0,
+          "invariant_specificity": 0.0833,
+          "balanced_accuracy": 0.5417
+        },
+        "8": {
+          "falsification_attr_recall": 1.0,
+          "invariant_specificity": 0.0,
+          "balanced_accuracy": 0.5
+        },
+        "16": {
+          "falsification_attr_recall": 1.0,
+          "invariant_specificity": 0.0,
+          "balanced_accuracy": 0.5
+        },
+        "24": {
+          "falsification_attr_recall": 1.0,
+          "invariant_specificity": 0.0,
+          "balanced_accuracy": 0.5
+        }
+      },
+      "decomposed_lora_plus_ledger": {
+        "0": {
+          "falsification_attr_recall": 0.1,
+          "invariant_specificity": 0.75,
+          "balanced_accuracy": 0.425
+        },
+        "4": {
+          "falsification_attr_recall": 0.2,
+          "invariant_specificity": 0.5833,
+          "balanced_accuracy": 0.3917
+        },
+        "8": {
+          "falsification_attr_recall": 0.2,
+          "invariant_specificity": 0.4167,
+          "balanced_accuracy": 0.3083
+        },
+        "16": {
+          "falsification_attr_recall": 0.2,
+          "invariant_specificity": 0.4167,
+          "balanced_accuracy": 0.3083
+        },
+        "24": {
+          "falsification_attr_recall": 0.2,
+          "invariant_specificity": 0.4167,
+          "balanced_accuracy": 0.3083
+        }
+      }
+    },
+    "llama32_3b": {
+      "model_id": "mlx-community/Llama-3.2-3B-Instruct-4bit",
+      "untuned_base_e2e": {
+        "0": {
+          "falsification_verdict_recall": 1.0,
+          "falsification_attr_recall": 1.0,
+          "invariant_specificity": 1.0,
+          "balanced_accuracy": 1.0
+        },
+        "4": {
+          "falsification_verdict_recall": 0.3,
+          "falsification_attr_recall": 0.3,
+          "invariant_specificity": 1.0,
+          "balanced_accuracy": 0.65
+        },
+        "8": {
+          "falsification_verdict_recall": 0.0,
+          "falsification_attr_recall": 0.0,
+          "invariant_specificity": 1.0,
+          "balanced_accuracy": 0.5
+        },
+        "16": {
+          "falsification_verdict_recall": 0.0,
+          "falsification_attr_recall": 0.0,
+          "invariant_specificity": 1.0,
+          "balanced_accuracy": 0.5
+        },
+        "24": {
+          "falsification_verdict_recall": 0.0,
+          "falsification_attr_recall": 0.0,
+          "invariant_specificity": 1.0,
+          "balanced_accuracy": 0.5
+        }
+      },
+      "ood_falsification_lora_e2e": {
+        "0": {
+          "falsification_verdict_recall": 0.8,
+          "falsification_attr_recall": 0.6,
+          "invariant_specificity": 1.0,
+          "balanced_accuracy": 0.8
+        },
+        "4": {
+          "falsification_verdict_recall": 0.7,
+          "falsification_attr_recall": 0.6,
+          "invariant_specificity": 0.9167,
+          "balanced_accuracy": 0.7583
+        },
+        "8": {
+          "falsification_verdict_recall": 0.45,
+          "falsification_attr_recall": 0.35,
+          "invariant_specificity": 1.0,
+          "balanced_accuracy": 0.675
+        },
+        "16": {
+          "falsification_verdict_recall": 0.15,
+          "falsification_attr_recall": 0.1,
+          "invariant_specificity": 1.0,
+          "balanced_accuracy": 0.55
+        },
+        "24": {
+          "falsification_verdict_recall": 1.0,
+          "falsification_attr_recall": 1.0,
+          "invariant_specificity": 1.0,
+          "balanced_accuracy": 1.0
+        }
+      },
+      "decomposed_base_plus_ledger": {
+        "0": {
+          "falsification_attr_recall": 1.0,
+          "invariant_specificity": 0.0,
+          "balanced_accuracy": 0.5
+        },
+        "4": {
+          "falsification_attr_recall": 1.0,
+          "invariant_specificity": 0.0,
+          "balanced_accuracy": 0.5
+        },
+        "8": {
+          "falsification_attr_recall": 1.0,
+          "invariant_specificity": 0.0,
+          "balanced_accuracy": 0.5
+        },
+        "16": {
+          "falsification_attr_recall": 1.0,
+          "invariant_specificity": 0.0,
+          "balanced_accuracy": 0.5
+        },
+        "24": {
+          "falsification_attr_recall": 1.0,
+          "invariant_specificity": 0.0,
+          "balanced_accuracy": 0.5
+        }
+      },
+      "decomposed_lora_plus_ledger": {
+        "0": {
+          "falsification_attr_recall": 1.0,
+          "invariant_specificity": 0.1667,
+          "balanced_accuracy": 0.5833
+        },
+        "4": {
+          "falsification_attr_recall": 1.0,
+          "invariant_specificity": 0.0,
+          "balanced_accuracy": 0.5
+        },
+        "8": {
+          "falsification_attr_recall": 1.0,
+          "invariant_specificity": 0.0,
+          "balanced_accuracy": 0.5
+        },
+        "16": {
+          "falsification_attr_recall": 1.0,
+          "invariant_specificity": 0.0,
+          "balanced_accuracy": 0.5
+        },
+        "24": {
+          "falsification_attr_recall": 1.0,
+          "invariant_specificity": 0.0,
+          "balanced_accuracy": 0.5
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this software or benchmark suite, please cite it as below."
+authors:
+  - family-names: "Sajja"
+    given-names: "Shanmukha Anurag"
+    email: "anuragsajja28@gmail.com"
+    orcid: "https://orcid.org/0009-0003-5822-8227"
+title: "Training Small Language Models for Falsification: Zero-Shortcut Verification Traces, Execution Interference, and Adapter Gating"
+version: 1.0.0
+date-released: 2026-11-29
+license: MIT
+repository-code: "https://github.com/Anurag2809/falsification-execution-tradeoff"
