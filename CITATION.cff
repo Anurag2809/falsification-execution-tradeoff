@@ -7,6 +7,8 @@ authors:
     orcid: "https://orcid.org/0009-0003-5822-8227"
 title: "Training Small Language Models for Falsification: Zero-Shortcut Verification Traces, Execution Interference, and Adapter Gating"
 version: 1.0.0
-date-released: 2026-11-29
+doi: 10.5281/zenodo.24770846
+date-released: 2026-12-02
 license: MIT
+url: "https://doi.org/10.5281/zenodo.24770845"
 repository-code: "https://github.com/Anurag2809/falsification-execution-tradeoff"

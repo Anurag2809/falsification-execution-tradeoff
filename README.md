@@ -1,6 +1,9 @@
 # Training Small Language Models for Falsification: Zero-Shortcut Verification Traces, Execution Interference, and Adapter Gating
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24770845.svg)](https://doi.org/10.5281/zenodo.24770845)
+
 **Author:** Shanmukha Anurag Sajja ([ORCID: 0009-0003-5822-8227](https://orcid.org/0009-0003-5822-8227))  
+**Preprint (Master DOI):** https://doi.org/10.5281/zenodo.24770845 · **`v1.0.0` DOI:** https://doi.org/10.5281/zenodo.24770846  
 **Paper PDF:** [`manuscript/main.pdf`](manuscript/main.pdf) · **Double-Blind PDF:** [`manuscript/main_anonymous.pdf`](manuscript/main_anonymous.pdf) · **Markdown:** [`manuscript/MANUSCRIPT.md`](manuscript/MANUSCRIPT.md)  
 **Motivating Diagnostic Study:** [Epistemic Question Expansion in Small Language Models (`10.5281/zenodo.24664576`)](https://doi.org/10.5281/zenodo.24664576)
 
